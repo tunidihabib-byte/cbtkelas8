@@ -55,7 +55,7 @@ margin: 0;
 
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj48cmVjdCB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgcng9IjQwIiBmaWxsPSIjMWQ0ZWQ4Ii8+PHRleHQgeD0iOTYiIHk9IjEzMCIgZm9udC1zaXplPSIxMDQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC13ZWlnaHQ9IjcwMCI+QzwvdGV4dD48L3N2Zz4=" />
 <script src="https://cdn.tailwindcss.com"></script>
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://esm.sh" crossorigin><link rel="preconnect" href="https://dfvxgojfztwgveryfdvn.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin /><link rel="preconnect" href="https://esm.sh" crossorigin /><link rel="preconnect" href="https://dfvxgojfztwgveryfdvn.supabase.co" crossorigin />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" /></noscript>
 <style>
   :root{--brand:#1d4ed8;--brand2:#4338ca}
@@ -97,6 +97,23 @@ margin: 0;
   .keybtn.on{background:#16a34a;border-color:#15803d;color:#fff;box-shadow:0 0 0 4px rgba(22,163,74,.2)}
   .keylbl{display:none;font-size:9px;font-weight:800;color:#15803d;letter-spacing:.05em}
   .keybtn.on+.keylbl{display:block}
+  .tex:empty:before{content:attr(data-tex);font-family:ui-monospace,monospace;font-size:.85em;color:#64748b}
+  .tex[data-d="1"]{display:block;text-align:center;margin:.35rem 0}
+  .tex .katex-display{margin:.2em 0}
+  .rte .tex{cursor:pointer;border-radius:6px;padding:0 3px;margin:0 1px;background:#f1f5f9;vertical-align:middle}
+  .rte .tex[data-d="1"]{display:block;background:transparent;padding:2px 0}
+  .rte .tex:hover{outline:2px solid #93c5fd}
+  #tex-dlg{position:fixed;inset:0;z-index:2147483600;background:rgba(15,23,42,.58);display:flex;align-items:center;justify-content:center;padding:10px}
+  #tex-dlg .tex-card{width:100%;max-width:680px;max-height:94vh;overflow:auto;background:#fff;border-radius:18px;padding:16px;box-shadow:0 24px 60px rgba(15,23,42,.35)}
+  .textab{padding:6px 14px;border-radius:999px;font-weight:700;font-size:12px;border:1px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer}
+  .textab.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+  #tex-dlg,#tex-dlg *{box-sizing:border-box}
+  #tex-pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;max-height:200px;overflow:auto;padding:2px}
+  .texbtn .tex{max-width:100%;overflow:hidden;font-size:.8em}
+  .texbtn{overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 4px;min-height:60px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;cursor:pointer}
+  .texbtn:hover{border-color:#2563eb;background:#eff6ff}
+  .texbtn small{font-size:10px;color:#64748b;text-align:center;line-height:1.15}
+  #tex-prev{min-height:64px;border:1px dashed #cbd5e1;border-radius:12px;padding:10px;background:#f8fafc;overflow-x:auto;display:flex;align-items:center;justify-content:center}
   .inp{width:100%;padding:.55rem .75rem;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;background:#fff;outline:none}
   .inp:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
   .btn{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .9rem;border-radius:10px;font-size:12px;font-weight:700;border:1px solid transparent;cursor:pointer;transition:.15s;white-space:nowrap}
@@ -164,6 +181,7 @@ const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY / PUBLISH agar terhu
 const SUPABASE_URL = "https://ggpqgxzkquetkkxfhste.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_G9lcrnSfc249Tg8Tus2-6w_tWTNdXlO";
 
+
 const APP_NAME = "CBT Ujian Online";
 const SESSION_HOURS = 12;          // harus sama dengan masa berlaku sesi anonim (lihat SQL: SESSION_HOURS)
 const GRACE_MS = 120000;           // toleransi pengumpulan setelah waktu habis (sama dengan RPC di SQL)
@@ -187,6 +205,13 @@ function loadLib(k) {
   const [g, src] = LIB_SRC[k]; if (window[g]) return Promise.resolve();
   return _libP[k] || (_libP[k] = new Promise((res, rej) => { const el = document.createElement("script"); el.src = src; el.async = true; el.onload = res; el.onerror = () => { delete _libP[k]; rej(new Error("Gagal memuat komponen (" + k + "). Periksa koneksi internet lalu coba lagi.")); }; document.head.appendChild(el); }));
 }
+function prefetchLibs(list) { try { (list || []).forEach(k => { loadLib(k).catch(() => {}); }); } catch (e) {} }   // unduh diam-diam di latar belakang
+const _prefetchEv = e => {
+  const t = e.target && e.target.closest ? e.target.closest("[data-act],[data-chg],label,button") : null; if (!t) return;
+  const el = t.matches("[data-act],[data-chg]") ? t : t.querySelector("[data-act],[data-chg]"); if (!el) return;
+  prefetchLibs(NEEDS_LIB[el.dataset.act] || NEEDS_LIB[el.dataset.chg]);
+};
+["pointerover", "touchstart", "focusin"].forEach(ev => document.addEventListener(ev, _prefetchEv, { passive: true, capture: true }));
 async function ensureLibs(list) { if (list.some(k => !window[LIB_SRC[k][0]])) toast("Memuat komponen...", "info"); await Promise.all(list.map(loadLib)); }
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -277,7 +302,7 @@ function makePreviewBackend() {
     put("ujian", "UJ-DEMO1", { judul: "Ulangan Harian PAI", mapel: "PAI", kelas: ["7A"], durasi: 30, mulai: now - 3600e3, selesai: now + 7 * 864e5, acak: true, aktif: true, soalIds: ["S-DEMO1", "S-DEMO2"], by: "guru1" });
     put("pengaturan", "app", { namaSekolah: "Sekolah Demo", tahunAjaran: "2026/2027", logoUrl: "" });
     put("token_akses", "aktif", { kode: "482913", exp: now + 864e5, by: "sistem" });
-    put("token_akses", "ujian__UJ-DEMO1", { kode: "123456", exp: now + 864e5, by: "sistem" });
+    put("token_akses", "ujian__UJ-DEMO1__VII", { kode: "123456", exp: now + 7 * 864e5, by: "sistem" });
     put("ruang", "R1", { nama: "Lab Komputer 1", kapasitas: 40, by: "admin@demo.com", createdAt: now });
     put("ruang", "R2", { nama: "Lab Komputer 2", kapasitas: 40, by: "admin@demo.com", createdAt: now });
   }
@@ -308,7 +333,7 @@ function makePreviewBackend() {
     async set(c, id, data, merge = false) {
       // simulasi aturan buka-kunci token
       if (c === "sesi" && !merge && !colx("sesi")[id] && data.ujianId) {      // simulasi token mulai ujian
-        const tm = colx("token_akses")["ujian__" + data.ujianId];
+        const tm = colx("token_akses")["ujian__" + data.ujianId + "__" + tingkatOf(data.kelas)];
         if (!tm || tm.kode !== data.unlockToken || tm.exp < Date.now()) throw denied();
       }
       if (c === "sesi" && merge && data.unlockToken && data.status === "Sedang Mengerjakan") {
@@ -503,15 +528,15 @@ let Backend;
 const TABLE_PAGE_SIZE = 20;
 const TABLE_PAGES = Object.create(null);
 const ROLE_MENUS = {
-  Admin: ["dashboard", "guru", "siswa", "panitia", "mapel", "soal", "ujian", "ruang", "monitoring", "absensi", "berita", "hasil", "nilai", "backup", "pengaturan", "kartu_ujian"],
+  Admin: ["dashboard", "guru", "siswa", "panitia", "mapel", "soal", "ujian", "ruang", "token_ujian", "monitoring", "absensi", "berita", "hasil", "nilai", "backup", "pengaturan", "kartu_ujian"],
   Guru: ["dashboard", "soal", "hasil", "nilai", "profil"],
-  Panitia: ["dashboard", "ujian", "ruang", "monitoring", "absensi", "berita", "profil"],
+  Panitia: ["dashboard", "ujian", "ruang", "token_ujian", "monitoring", "absensi", "berita", "profil"],
   Siswa: ["ujian_saya", "riwayat", "profil"]
 };
 const MENU_META = {
   dashboard: ["Dashboard", "fa-gauge-high"], guru: ["Kelola Guru", "fa-chalkboard-user"], siswa: ["Kelola Siswa", "fa-user-graduate"], panitia: ["Kelola Panitia", "fa-clipboard-user"],
   mapel: ["Mata Pelajaran", "fa-book"], soal: ["Bank Soal", "fa-circle-question"], ujian: ["Kelola Ujian", "fa-clipboard-list"],
-  ruang: ["Ruang Ujian", "fa-door-open"],
+  ruang: ["Ruang Ujian", "fa-door-open"], token_ujian: ["Token Ujian", "fa-key"],
   monitoring: ["Monitoring", "fa-tower-broadcast"], absensi: ["Absensi", "fa-user-check"], berita: ["Berita Acara", "fa-file-signature"],
   hasil: ["Hasil Ujian", "fa-chart-column"], nilai: ["Input Nilai", "fa-pen-to-square"], backup: ["Backup & Restore", "fa-database"], pengaturan: ["Pengaturan", "fa-gear"], kartu_ujian: ["Kartu Ujian", "fa-id-card"],
   ujian_saya: ["Ujian Saya", "fa-laptop-file"], riwayat: ["Riwayat Nilai", "fa-clock-rotate-left"], profil: ["Profil", "fa-id-card"]
@@ -521,7 +546,7 @@ const isStaff = () => isRole("Admin", "Guru", "Panitia");   // staf operasional 
 const isGrader = () => isRole("Admin", "Guru");              // hanya Admin & Guru yang boleh mengoreksi / membaca kunci
 const isAdm = () => isRole("Admin", "Panitia");              // hak kelola ujian, ruang, monitoring, absensi, berita acara
 const ADM = ["Admin", "Panitia"];
-const SHORT = { dashboard: "Home", guru: "Guru", siswa: "Siswa", panitia: "Panitia", mapel: "Mapel", soal: "Soal", ujian: "Ujian", ruang: "Ruang", monitoring: "Monitor", absensi: "Absen", berita: "B.Acara", hasil: "Hasil", nilai: "Nilai", backup: "Backup", pengaturan: "Atur", kartu_ujian: "Kartu", ujian_saya: "Ujian", riwayat: "Riwayat", profil: "Profil" };
+const SHORT = { dashboard: "Home", guru: "Guru", siswa: "Siswa", panitia: "Panitia", mapel: "Mapel", soal: "Soal", ujian: "Ujian", ruang: "Ruang", monitoring: "Monitor", token_ujian: "Token", absensi: "Absen", berita: "B.Acara", hasil: "Hasil", nilai: "Nilai", backup: "Backup", pengaturan: "Atur", kartu_ujian: "Kartu", ujian_saya: "Ujian", riwayat: "Riwayat", profil: "Profil" };
 const myMapel = () => isAdm() || (S.user.mapel || []).includes("ALL") ? S.D.mapel.map(m => m.kode) : (S.user.mapel || []);
 const canMapel = k => S.user && (isAdm() || (S.user.role === "Guru" && ((S.user.mapel || []).includes("ALL") || (S.user.mapel || []).includes(k))));
 const mapelOf = k => S.D.mapel.find(m => m.kode === k);
@@ -572,8 +597,8 @@ async function load(keys) {
 const DEPS = {
   dashboard: ["mapel", "ujian", "soal", "users", "hasil", "sesi", "app"],
   guru: ["users", "mapel"], siswa: ["users"], panitia: ["users"], mapel: ["mapel", "soal", "ujian"],
-  soal: ["mapel", "soal", "users"], ujian: ["mapel", "ujian", "soal", "users"],
-  ruang: ["ujian", "users", "ruang", "ruangPeserta"],
+  soal: ["mapel", "soal", "users", "ujian"], ujian: ["mapel", "ujian", "soal", "users"],
+  ruang: ["ujian", "users", "ruang", "ruangPeserta"], token_ujian: ["mapel", "ujian", "tokenUjian", "token"],
   monitoring: ["mapel", "ujian", "users", "sesi", "token", "tokenUjian", "ruang", "ruangPeserta"], absensi: ["mapel", "ujian", "users", "sesi", "absensi"],
   berita: ["mapel", "ujian", "users", "sesi", "absensi", "ba"], hasil: ["mapel", "ujian", "soal", "users", "sesi", "hasil"],
   nilai: ["mapel", "ujian", "users", "hasil"], kartu_ujian: ["users", "app", "passwordKartu"], backup: [], pengaturan: ["app", "mapel", "token"],
@@ -652,6 +677,7 @@ async function go(menu, silent = false) {
     if (menu === "dashboard" && isRole("Panitia")) deps = ["mapel", "ujian", "users", "sesi", "ruang", "ruangPeserta"];
     await load(deps);
     if (menu === "monitoring" && ADM.includes(S.user.role)) await ensureUnlockToken();
+    if ((menu === "monitoring" || menu === "token_ujian") && isAdm()) await ensureAllTokens();     // setiap mapel + kelas wajib punya token masuk
     if (isGrader() && ["hasil", "dashboard"].includes(menu)) await autoGrade(true);
   } catch (e) { handleErr(e); }
   S.busy = false; render();
@@ -724,7 +750,7 @@ function applyTablePagination() {
 }
 function viewFor(m) {
   if (!ROLE_MENUS[S.user.role].includes(m)) return empty("Menu tidak tersedia untuk peran Anda.", "fa-lock");
-  const V = { dashboard: viewDashboard, guru: () => viewUsers("Guru"), panitia: () => viewUsers("Panitia"), siswa: () => viewUsers("Siswa"), mapel: viewMapel, soal: viewSoal, ujian: viewUjian, ruang: viewRuang, monitoring: viewMonitoring, absensi: viewAbsensi, berita: viewBerita, hasil: viewHasil, nilai: viewNilai, backup: viewBackup, pengaturan: viewPengaturan, kartu_ujian: viewKartuUjian, ujian_saya: viewUjianSaya, riwayat: viewRiwayat, profil: viewProfil };
+  const V = { dashboard: viewDashboard, guru: () => viewUsers("Guru"), panitia: () => viewUsers("Panitia"), siswa: () => viewUsers("Siswa"), mapel: viewMapel, soal: viewSoal, ujian: viewUjian, token_ujian: viewTokenUjian, ruang: viewRuang, monitoring: viewMonitoring, absensi: viewAbsensi, berita: viewBerita, hasil: viewHasil, nilai: viewNilai, backup: viewBackup, pengaturan: viewPengaturan, kartu_ujian: viewKartuUjian, ujian_saya: viewUjianSaya, riwayat: viewRiwayat, profil: viewProfil };
   try { return V[m](); } catch (e) { console.error(e); return empty("Gagal menampilkan halaman: " + e.message, "fa-bug"); }
 }
 
@@ -736,7 +762,7 @@ function loginView() {
   const demo = IS_PREVIEW ? `<div class="mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 space-y-1">
       <div class="font-extrabold"><i class="fas fa-flask mr-1"></i>MODE PREVIEW  -  akun demo (data hanya di memori)</div>
       <div><b>Admin</b>: admin@demo.com / admin123</div><div><b>Guru</b>: guru1 / guru123</div><div><b>Panitia</b>: panitia1 / panitia123</div><div><b>Siswa</b>: 1001 / siswa123</div>
-      <div class="text-amber-700">Token mulai ujian demo: 123456 | Token buka kunci demo: 482913</div></div>` : "";
+      <div class="text-amber-700">Token masuk ujian demo (PAI kelas 7A): 123456 | Token buka kunci demo: 482913</div></div>` : "";
   return `<div class="w-full h-full overflow-y-auto" style="background:radial-gradient(circle at 15% 15%,#dbeafe,transparent 45%),radial-gradient(circle at 85% 85%,#e0e7ff,transparent 45%),#f8fafc">
     <div class="min-h-full flex items-center justify-center p-4">
       <div class="glass rounded-3xl p-6 sm:p-8 w-full max-w-md shadow-xl">
@@ -755,7 +781,7 @@ act("doLogin", null, async () => {
   if (!id || !pw) return toast("Isi identitas dan password.", "err");
   const looksEmail = id.includes("@");
   // Layar penuh harus dipicu langsung oleh sentuhan pengguna, jadi diminta sekarang (kemungkinan besar siswa = bukan email).
-  if (!looksEmail) goFullscreen();
+  if (!looksEmail) { goFullscreen(); S.fsArm = true; S.fsFail = false; S.fsTries = 0; }   // S.fsArm: bila ditolak browser, coba lagi SEKALI pada sentuhan berikutnya
   btn.disabled = true; btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Memeriksa...`;
   try {
     let user = null, err = null;
@@ -763,11 +789,11 @@ act("doLogin", null, async () => {
     if (looksEmail) { try { user = await Backend.loginAdmin(id, pw); } catch (e) { err = e; } }
     if (!user) { try { user = await Backend.loginUser(id, pw); } catch (e) { throw looksEmail && err && /bukan Admin/i.test(err.message || "") ? err : e; } }
     if (!user || !ROLE_MENUS[user.role]) { await Backend.logout(); throw new Error("Peran akun tidak dikenali."); }
-    if (user.role !== "Siswa") exitFullscreen();
+    if (user.role !== "Siswa") exitFullscreenSoon();
     else goFullscreen();
     S.user = user; await go(ROLE_MENUS[user.role][0]);
   } catch (e) {
-    exitFullscreen(); handleErr(e);
+    exitFullscreenSoon(); handleErr(e);
     const b = $("#lg-btn"); if (b) { b.disabled = false; b.innerHTML = `<i class="fas fa-right-to-bracket"></i> Masuk`; }
   }
 });
@@ -1188,10 +1214,15 @@ function cleanRich(html) {
   const walk = (n, depth) => {
     let out = "";
     n.childNodes.forEach(c => {
-      if (c.nodeType === 3) { out += esc(c.nodeValue.replace(/\u00a0/g, " ")); return; }
+      if (c.nodeType === 3) { out += esc(c.nodeValue.replace(/\u00a0/g, " ").replace(/\u200b/g, "")); return; }
       if (c.nodeType !== 1) return;
       const t = c.nodeName;
       if (SKIP.test(t)) return;
+      if (t === "SPAN" && c.hasAttribute("data-tex") && /(^|\s)tex(\s|$)/.test(c.getAttribute("class") || "")) {   // rumus LaTeX: hanya sumber rumus yang disimpan (hasil render dibuang)
+        const tx = (c.getAttribute("data-tex") || "").trim();
+        if (tx && tx.length <= 2000) out += `<span class="tex" data-tex="${esc(tx)}"${c.getAttribute("data-d") === "1" ? ' data-d="1"' : ""}></span>`;
+        return;
+      }
       if (t === "BR") { out += "<br>"; return; }
       if (t === "IMG") { const src = c.getAttribute("src") || ""; if (IMG_OK.test(src)) out += `<img src="${esc(src)}" alt="" style="max-width:100%;height:auto" referrerpolicy="no-referrer">`; return; }
       if (depth > 14) { out += esc(c.textContent); return; }
@@ -1235,6 +1266,7 @@ const richRaw = v => isRich(v) ? cleanRich(v) : esc(v).replace(/\n/g, "<br>");
 const richHtml = v => { const h = richRaw(v); return /<(p|ul|ol|li|img|h3|h4)[\s>]/.test(h) ? `<span class="rich">${h}</span>` : h; };
 function richToText(h) {
   const d = document.createElement("div"); d.innerHTML = h;
+  d.querySelectorAll(".tex").forEach(e => { const m = e.getAttribute("data-d") === "1" ? "$$" : "$"; e.replaceWith(m + (e.getAttribute("data-tex") || "") + m); });
   d.querySelectorAll("img").forEach(i => i.replaceWith("[gambar]"));
   d.querySelectorAll("br").forEach(b => b.replaceWith("\n"));
   d.querySelectorAll("p,li,h3,h4").forEach(e => e.append("\n"));
@@ -1254,9 +1286,10 @@ const rte = (attrs, val, ph, small = false, cls = "", count = false) => `<div cl
   <span class="rte-palwrap"><button type="button" class="rte-b" data-pal title="Warna teks"><i class="fas fa-droplet" style="color:#2563eb"></i></button><div class="rte-pal">${RTE_COLORS.map(c => `<button type="button" class="rte-sw" data-color="${c}" style="background:${c}" title="${c}"></button>`).join("")}</div></span><span class="rte-sep"></span>
   ${rteBtn("insertOrderedList", "fa-list-ol", "Daftar bernomor")}${rteBtn("insertUnorderedList", "fa-list-ul", "Daftar berbutir")}<span class="rte-sep"></span>
   ${rteBtn("justifyLeft", "fa-align-left", "Rata kiri")}${rteBtn("justifyCenter", "fa-align-center", "Rata tengah")}${rteBtn("justifyRight", "fa-align-right", "Rata kanan")}${rteBtn("justifyFull", "fa-align-justify", "Rata kiri-kanan")}${rteBtn("outdent", "fa-outdent", "Kurangi indentasi")}${rteBtn("indent", "fa-indent", "Tambah indentasi")}<span class="rte-sep"></span>
+  <button type="button" class="rte-b" data-texbtn title="Sisipkan rumus LaTeX (matematika, fisika, kimia)" style="padding:0 8px;gap:4px"><b style="font-size:15px;font-family:serif">&sum;</b><span style="font-size:11px;font-weight:800">Rumus</span></button>
   <button type="button" class="rte-b" data-img title="Sisipkan gambar"><i class="fas fa-image"></i></button>${rteBtn("removeFormat", "fa-eraser", "Hapus format")}
   <input type="file" accept="image/*" class="hidden" data-imgfile></div>
-  <div ${attrs} class="inp rte ${small ? "rte-s" : ""} ${cls}" contenteditable="true" data-ph="${esc(ph)}">${richRaw(val)}</div>${count ? '<div class="rte-count"></div>' : ""}</div>`;
+  <div ${attrs} class="inp rte ${small ? "rte-s" : ""} ${cls}" contenteditable="true" data-ph="${esc(ph)}">${richRaw(val).replace(/<span class="tex"/g, '<span class="tex" contenteditable="false"')}</div>${count ? '<div class="rte-count"></div>' : ""}</div>`;
 async function shrinkImage(file) {   // kecilkan gambar OTOMATIS agar <= MAX_IMG_KB (foto HP, PNG besar, tanda tangan, gambar impor Word)
   if (!file || !/^image\/(png|jpe?g|webp|gif)$/i.test(file.type || "")) throw new Error("Format gambar harus JPG, PNG, WEBP, atau GIF.");
   const limit = Math.floor(MAX_IMG_KB * 1024 * 0.97);
@@ -1295,6 +1328,7 @@ document.addEventListener("click", e => {
   if (b.dataset.pal !== undefined) { wrap.querySelector(".rte-pal").classList.toggle("open"); return; }
   if (b.classList.contains("rte-sw")) { rteExec(ed, "foreColor", b.dataset.color); wrap.querySelector(".rte-pal").classList.remove("open"); return; }
   if (b.dataset.img !== undefined) { wrap.querySelector("[data-imgfile]").click(); return; }
+  if (b.dataset.texbtn !== undefined) { openTexNew(ed); return; }
   if (b.dataset.cmd) rteExec(ed, b.dataset.cmd);
 });
 document.addEventListener("change", async e => {
@@ -1324,6 +1358,155 @@ document.addEventListener("selectionchange", () => {
   wrap.querySelectorAll(".rte-b[data-cmd]").forEach(b => { let on = false; try { on = document.queryCommandState(b.dataset.cmd); } catch (x) {} b.classList.toggle("on", on); });
   const f = wrap.querySelector(".rte-fmt"); if (f) { let v = ""; try { v = String(document.queryCommandValue("formatBlock") || "").toLowerCase().replace(/[<>]/g, ""); } catch (x) {} f.value = v === "h3" || v === "h4" ? v : "p"; }
 });
+// ---------- Rumus LaTeX (KaTeX): matematika, fisika, kimia ----------
+// Disimpan sebagai <span class="tex" data-tex="..." data-d="1|"> (hanya sumber LaTeX), dirender KaTeX saat ditampilkan.
+// KaTeX baru diunduh bila ada rumus di layar (tidak membebani siswa/guru yang soalnya tanpa rumus).
+const KATEX_BASE = "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/";
+let _katexP = null;
+function loadKatex() {
+  if (window.katex) return Promise.resolve(true);
+  return _katexP || (_katexP = new Promise(res => {
+    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = KATEX_BASE + "katex.min.css"; document.head.appendChild(css);
+    const js = document.createElement("script"); js.src = KATEX_BASE + "katex.min.js"; js.async = true;
+    js.onload = () => { const m = document.createElement("script"); m.src = KATEX_BASE + "contrib/mhchem.min.js"; m.async = true; m.onload = m.onerror = () => res(true); document.head.appendChild(m); };   // mhchem: \ce{H2SO4}
+    js.onerror = () => { _katexP = null; res(false); };
+    document.head.appendChild(js);
+  }));
+}
+const KATEX_OPT = { output: "html", maxSize: 40, maxExpand: 1000, trust: false, strict: "ignore" };
+const texCache = new Map();
+function typesetAll() {
+  if (!document.querySelector(".tex:not([data-r])")) return;
+  loadKatex().then(ok => {
+    if (!ok || !window.katex) return;                                   // gagal memuat: rumus tetap terbaca sebagai kode LaTeX
+    document.querySelectorAll(".tex:not([data-r])").forEach(el => {
+      const tex = el.getAttribute("data-tex") || "", d = el.getAttribute("data-d") === "1", key = (d ? "D:" : "I:") + tex;
+      let h = texCache.get(key);
+      if (h === undefined) { try { h = katex.renderToString(tex, { ...KATEX_OPT, displayMode: d, throwOnError: false }); } catch (e) { h = ""; } texCache.set(key, h); }
+      if (h) { el.innerHTML = h; el.setAttribute("data-r", "1"); }
+    });
+  });
+}
+let _tsPend = false;
+new MutationObserver(() => { if (_tsPend) return; _tsPend = true; requestAnimationFrame(() => { _tsPend = false; typesetAll(); }); }).observe(document.body, { childList: true, subtree: true });
+const TEX_TPL = String.raw`
+Matematika
+Pecahan | \frac{a}{b}
+Akar kuadrat | \sqrt{x}
+Akar pangkat n | \sqrt[n]{x}
+Pangkat | x^{2}
+Indeks bawah | x_{1}
+Integral tentu | \int_{a}^{b} f(x)\,dx
+Integral | \int x^{2}\,dx
+Sigma | \sum_{i=1}^{n} i
+Limit | \lim_{x \to 0} \frac{\sin x}{x}
+Matriks 2x2 | \begin{pmatrix} a & b \\ c & d \end{pmatrix}
+Matriks 3x3 | \begin{pmatrix} a & b & c \\ d & e & f \\ g & h & i \end{pmatrix}
+Determinan | \begin{vmatrix} a & b \\ c & d \end{vmatrix}
+Rumus ABC | x = \frac{-b \pm \sqrt{b^{2}-4ac}}{2a}
+Logaritma | \log_{a} b
+Trigonometri | \sin^{2}\theta + \cos^{2}\theta = 1
+Turunan | \frac{dy}{dx}
+Pertidaksamaan | a \leq b,\ c \geq d,\ e \neq f
+Pi, tak hingga | \pi,\ \infty,\ \pm
+Sistem persamaan | \begin{cases} x + y = 5 \\ x - y = 1 \end{cases}
+Kombinasi | \binom{n}{k}
+Fisika
+Gaya | F = m a
+Energi kinetik | E_k = \frac{1}{2} m v^{2}
+Energi potensial | E_p = m g h
+Gravitasi Newton | F = G \frac{m_1 m_2}{r^{2}}
+Medan gravitasi | g = \frac{G M}{R^{2}}
+Vektor | \vec{F}
+Vektor kecepatan | \vec{v} = \vec{v}_0 + \vec{a}\,t
+Hukum Ohm | V = I R
+Hambatan seri | R_s = R_1 + R_2 + R_3
+Hambatan paralel | \frac{1}{R_p} = \frac{1}{R_1} + \frac{1}{R_2}
+Gelombang | v = \lambda f
+Persamaan gelombang | y = A \sin(\omega t - k x)
+Momentum | p = m v
+Usaha | W = F s \cos\theta
+Daya | P = \frac{W}{t}
+Tekanan | P = \frac{F}{A}
+Kalor | Q = m c \Delta T
+GLBB | s = v_0 t + \frac{1}{2} a t^{2}
+Satuan | 9{,}8\ \mathrm{m/s^{2}}
+Kimia
+Air | \mathrm{H_2O}
+Karbon dioksida | \mathrm{CO_2}
+Asam sulfat | \mathrm{H_2SO_4}
+Ion sulfat | \mathrm{SO_4^{2-}}
+Reaksi (panah) | \mathrm{2H_2 + O_2 \rightarrow 2H_2O}
+Kesetimbangan | \mathrm{N_2 + 3H_2 \rightleftharpoons 2NH_3}
+pH larutan | \mathrm{pH} = -\log\,[\mathrm{H^+}]
+Konsentrasi ion | [\mathrm{H^+}]
+Molaritas | M = \frac{n}{V}
+Tetapan Kc | K_c = \frac{[\mathrm{C}]^{c}\,[\mathrm{D}]^{d}}{[\mathrm{A}]^{a}\,[\mathrm{B}]^{b}}
+Ion positif | \mathrm{Ca^{2+}}
+Ion negatif | \mathrm{Cl^-}
+Reaksi dua arah | \mathrm{A + B \leftrightarrow C}
+Reaksi + kondisi | \mathrm{A \xrightarrow{\Delta} B}
+Wujud zat | \mathrm{CaCO_3(s) \rightarrow CaO(s) + CO_2(g)}
+Cara cepat \ce | \ce{2H2 + O2 -> 2H2O}
+`;
+const TEX_CATS = (() => { const o = {}; let cur = ""; TEX_TPL.split("\n").map(l => l.trim()).filter(Boolean).forEach(l => { const i = l.indexOf(" | "); if (i < 0) { cur = l; o[cur] = []; } else o[cur].push([l.slice(0, i), l.slice(i + 3)]); }); return o; })();
+let texSt = null, texOk = true;
+const texChip = (src, d) => `<span class="tex" contenteditable="false" data-tex="${esc(src)}"${d ? ' data-d="1"' : ""}>${esc(src)}</span>`;
+function texPreview() {
+  const src = ($("#tex-src") || {}).value || "", d = $("#tex-disp").checked, box = $("#tex-prev"), err = $("#tex-err");
+  err.textContent = ""; texOk = true;
+  if (!src.trim()) { box.innerHTML = '<span class="text-slate-400 text-sm">Pratinjau rumus muncul di sini.</span>'; return; }
+  if (!window.katex) { box.innerHTML = '<span class="text-slate-400 text-sm">Pratinjau belum tersedia (memuat pustaka rumus / offline). Rumus tetap bisa disisipkan.</span>'; return; }
+  try { box.innerHTML = katex.renderToString(src, { ...KATEX_OPT, displayMode: d, throwOnError: true }); }
+  catch (e) { box.innerHTML = ""; texOk = false; err.textContent = "Rumus belum valid: " + String(e.message || e).replace(/^KaTeX parse error:\s*/, "").slice(0, 170); }
+}
+function texTabShow(name) {
+  document.querySelectorAll(".textab").forEach(b => b.classList.toggle("on", b.dataset.arg === name));
+  $("#tex-pal").innerHTML = (TEX_CATS[name] || []).map(([lbl, tx], i) => `<button type="button" class="texbtn" data-act="texPick" data-arg="${esc(name)}|${i}" title="${esc(lbl)}"><span class="tex" data-tex="${esc(tx)}"></span><small>${esc(lbl)}</small></button>`).join("");
+}
+function closeTexDialog() { const d = document.getElementById("tex-dlg"); if (d) d.remove(); }
+function showTexDialog(src, disp, editing) {
+  closeTexDialog();
+  const names = Object.keys(TEX_CATS), d = document.createElement("div"); d.id = "tex-dlg";
+  d.innerHTML = `<div class="tex-card"><div class="flex items-start justify-between gap-2 mb-3"><div><div class="font-extrabold text-lg">${editing ? "Ubah Rumus" : "Sisipkan Rumus"} (LaTeX)</div><div class="text-[11px] text-slate-500">Pilih contoh rumus lalu ubah, atau ketik LaTeX sendiri. Dukungan: matematika, fisika, kimia.</div></div>
+    <button type="button" class="btn btn-o btn-s" data-act="texCancel" title="Tutup"><i class="fas fa-xmark"></i></button></div>
+    <div class="flex flex-wrap gap-2 mb-2">${names.map(n => `<button type="button" class="textab" data-act="texTab" data-arg="${esc(n)}">${esc(n)}</button>`).join("")}</div>
+    <div id="tex-pal" class="mb-3"></div>
+    <label class="lbl">Rumus (kode LaTeX)</label><textarea id="tex-src" class="inp" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" style="font-family:ui-monospace,monospace" placeholder="Contoh: \\frac{a}{b}   atau   \\mathrm{H_2SO_4}   atau   \\ce{2H2 + O2 -> 2H2O}">${esc(src)}</textarea>
+    <label class="flex items-center gap-2 text-sm font-semibold mt-2"><input type="checkbox" id="tex-disp" ${disp ? "checked" : ""}> Tampilkan sebagai blok tengah (rumus besar di baris sendiri)</label>
+    <div class="lbl mt-3">Pratinjau</div><div id="tex-prev"></div><div id="tex-err" class="text-xs text-red-600 mt-1 font-semibold"></div>
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-3">${editing ? `<button type="button" class="btn btn-r btn-s" data-act="texDel"><i class="fas fa-trash"></i> Hapus rumus</button>` : "<span></span>"}
+      <div class="flex gap-2"><button type="button" class="btn btn-o" data-act="texCancel">Batal</button><button type="button" class="btn btn-p" data-act="texOk"><i class="fas fa-check"></i> ${editing ? "Simpan Perubahan" : "Sisipkan"}</button></div></div></div>`;
+  document.body.appendChild(d);
+  texTabShow(names[0]); texPreview(); loadKatex().then(() => texPreview());
+  setTimeout(() => { const t = $("#tex-src"); if (t) t.focus(); }, 60);
+}
+function openTexNew(ed) { texSt = { ed, target: null }; showTexDialog("", false, false); }
+function openTexEdit(chip) { const ed = chip.closest(".rte"); if (!ed) return; texSt = { ed, target: chip }; showTexDialog(chip.getAttribute("data-tex") || "", chip.getAttribute("data-d") === "1", true); }
+document.addEventListener("click", e => { const c = e.target.closest && e.target.closest(".rte .tex"); if (c) { e.preventDefault(); openTexEdit(c); } });
+document.addEventListener("input", e => { if (e.target && e.target.id === "tex-src") texPreview(); });
+document.addEventListener("change", e => { if (e.target && e.target.id === "tex-disp") texPreview(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("tex-dlg")) closeTexDialog(); });
+act("texTab", null, n => texTabShow(n));
+act("texPick", null, a => {
+  const [cat, i] = splitArg(a), it = (TEX_CATS[cat] || [])[Number(i)]; if (!it) return;
+  const ta = $("#tex-src"), s0 = ta.selectionStart, e0 = ta.selectionEnd;
+  ta.value = ta.value.slice(0, s0) + it[1] + ta.value.slice(e0); ta.focus(); ta.setSelectionRange(s0 + it[1].length, s0 + it[1].length); texPreview();
+});
+act("texCancel", null, () => closeTexDialog());
+act("texDel", null, () => { if (texSt && texSt.target) { const ed = texSt.ed; texSt.target.remove(); ed.dispatchEvent(new Event("input", { bubbles: true })); } closeTexDialog(); });
+act("texOk", null, () => {
+  const src = $("#tex-src").value.trim(), d = $("#tex-disp").checked;
+  if (!src) { $("#tex-err").textContent = "Tulis atau pilih rumus terlebih dahulu."; return; }
+  texPreview(); if (!texOk) return;
+  const st = texSt; closeTexDialog(); if (!st) return;
+  if (st.target) {
+    const t = st.target; t.setAttribute("data-tex", src); if (d) t.setAttribute("data-d", "1"); else t.removeAttribute("data-d");
+    t.removeAttribute("data-r"); t.textContent = src; st.ed.dispatchEvent(new Event("input", { bubbles: true })); typesetAll();
+  } else {
+    rteRestore(st.ed); document.execCommand("insertHTML", false, texChip(src, d) + "&#8203;"); st.ed.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+});
 const opG = v => (v && typeof v === "object") ? safeImg(v.gambar || "") : "";
 const safeImg = u => /^(https?:\/\/|data:image\/)/i.test(u || "") ? u : "";
 function viewSoal() {
@@ -1331,7 +1514,14 @@ function viewSoal() {
   if (F.soalMapel) list = list.filter(s => s.mapel === F.soalMapel);
   if (F.soalJenis) list = list.filter(s => s.jenis === F.soalJenis);
   if (F.soalQ) list = list.filter(s => richText(s.pertanyaan || "").toLowerCase().includes(F.soalQ.toLowerCase()));
-  const rows = list.map((s, i) => `<tr><td>${i + 1}</td><td>${badge(s.mapel, "blue")}</td><td>${badge(s.jenis, "violet")}</td><td class="max-w-md"><div class="line-clamp-2">${richHtml(s.pertanyaan)}</div></td><td>${esc(s.skor)}</td><td class="whitespace-nowrap text-right">
+  const usedSoal = new Set(); S.D.ujian.forEach(u => (u.soalIds || []).forEach(x => usedSoal.add(x)));
+  S.soalVis = list.filter(s => !usedSoal.has(s.id)).map(s => s.id);          // soal yang boleh dipilih (tidak dipakai ujian)
+  const sel = S.F.soalSel || (S.F.soalSel = {});
+  Object.keys(sel).forEach(k => { if (!S.soalVis.includes(k)) delete sel[k]; });   // buang pilihan yang sudah tidak tampil / sudah dipakai ujian
+  const nSel = S.soalVis.filter(id => sel[id]).length, allSel = S.soalVis.length > 0 && nSel === S.soalVis.length;
+  setTimeout(soalSelUI, 0);
+  (window.requestIdleCallback || setTimeout)(() => prefetchLibs(["jszip", "mammoth"]));   // siap pakai sebelum tombol Word diklik
+  const rows = list.map((s, i) => `<tr><td style="width:34px"><input type="checkbox" class="chk-soal" data-act="soalSel" data-arg="${esc(s.id)}" ${sel[s.id] ? "checked" : ""} ${usedSoal.has(s.id) ? 'disabled title="Soal dipakai pada ujian, tidak bisa dihapus"' : ""} aria-label="Pilih soal ${i + 1}" style="width:18px;height:18px"></td><td>${i + 1}</td><td>${badge(s.mapel, "blue")}</td><td>${badge(s.jenis, "violet")}</td><td class="max-w-md"><div class="line-clamp-2">${richHtml(s.pertanyaan)}</div></td><td>${esc(s.skor)}</td><td class="whitespace-nowrap text-right">
     <button class="btn btn-o btn-s" data-act="soalForm" data-arg="${esc(s.id)}"><i class="fas fa-pen"></i></button> <button class="btn btn-r btn-s" data-act="soalDel" data-arg="${esc(s.id)}"><i class="fas fa-trash"></i></button></td></tr>`).join("");
   const mp = myMapel();
   return `<div class="card max-w-6xl mx-auto"><div class="p-4 flex flex-wrap gap-2 items-center justify-between border-b"><div class="font-extrabold text-sm">Bank Soal <span class="text-slate-400">(${list.length})</span></div>
@@ -1344,7 +1534,8 @@ function viewSoal() {
     </label>
     <button class="btn btn-o" data-act="soalWordExport" title="Ekspor ke Word (.docx)"><i class="fas fa-file-export"></i> Ekspor Word</button>
     <button class="btn btn-g" data-act="soalForm" data-arg=""><i class="fas fa-plus"></i> Tambah Soal</button></div></div>
-    ${list.length ? `<div class="overflow-x-auto"><table class="tbl"><thead><tr><th>#</th><th>Mapel</th><th>Jenis</th><th>Pertanyaan</th><th>Skor</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : empty(mp.length ? "Belum ada soal." : "Anda belum memiliki mata pelajaran. Hubungi Admin.")}</div>`;
+    <div id="soal-selbar" class="px-4 py-2 border-b flex flex-wrap items-center gap-2 text-sm" style="background:#fef2f2;${nSel ? "" : "display:none"}">${soalSelBar(nSel)}</div>
+    ${list.length ? `<div class="overflow-x-auto"><table class="tbl"><thead><tr><th style="width:34px"><input type="checkbox" id="chk-soal-all" data-act="soalSelAll" title="Pilih semua soal yang tampil (kecuali yang dipakai ujian)" ${allSel ? "checked" : ""} ${S.soalVis.length ? "" : "disabled"} aria-label="Pilih semua soal" style="width:18px;height:18px"></th><th>#</th><th>Mapel</th><th>Jenis</th><th>Pertanyaan</th><th>Skor</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : empty(mp.length ? "Belum ada soal." : "Anda belum memiliki mata pelajaran. Hubungi Admin.")}</div>`;
 }
 ["soalMapel", "soalJenis", "soalQ"].forEach(k => act(k, ["Admin", "Guru"], v => { S.F[k] = v; render(); }));
 function soalDyn(jenis, s, k) {
@@ -1446,6 +1637,36 @@ act("soalDel", ["Admin", "Guru"], async id => {
   if (S.D.ujian.some(u => (u.soalIds || []).includes(id))) return toast("Soal dipakai pada ujian. Keluarkan dari ujian terlebih dahulu.", "err");
   if (!(await confirmBox("Hapus soal?", "Soal beserta kunci jawabannya akan dihapus permanen.", "Ya, Hapus", true))) return;
   await Backend.del("soal", id); await Backend.del("kunci", id); toast("Soal dihapus."); await go("soal", true);
+});
+
+// ---------- Hapus soal massal (ceklis) ----------
+const soalSelBar = n => `<b>${n} soal dipilih</b><button class="btn btn-r btn-s" data-act="soalDelSel"><i class="fas fa-trash"></i> Hapus Terpilih</button><button class="btn btn-o btn-s" data-act="soalSelClear">Batal Pilih</button>`;
+function soalSelUI() {                                               // perbarui bilah pilihan & kotak "pilih semua" tanpa render ulang
+  const sel = S.F.soalSel || {}, vis = S.soalVis || [], n = vis.filter(id => sel[id]).length;
+  const bar = $("#soal-selbar"); if (bar) { bar.style.display = n ? "" : "none"; bar.innerHTML = soalSelBar(n); }
+  const all = $("#chk-soal-all"); if (all) { all.checked = vis.length > 0 && n === vis.length; all.indeterminate = n > 0 && n < vis.length; }
+}
+act("soalSel", ["Admin", "Guru"], (id, el) => { const sel = S.F.soalSel || (S.F.soalSel = {}); if (el.checked) sel[id] = true; else delete sel[id]; soalSelUI(); });
+act("soalSelAll", ["Admin", "Guru"], (_, el) => {
+  const sel = S.F.soalSel || (S.F.soalSel = {});
+  (S.soalVis || []).forEach(id => { if (el.checked) sel[id] = true; else delete sel[id]; });
+  $$(".chk-soal:not(:disabled)").forEach(c => { c.checked = el.checked; }); soalSelUI();
+});
+act("soalSelClear", ["Admin", "Guru"], () => { S.F.soalSel = {}; $$(".chk-soal").forEach(c => { c.checked = false; }); soalSelUI(); });
+act("soalDelSel", ["Admin", "Guru"], async () => {
+  const sel = S.F.soalSel || {};
+  const used = new Set(); S.D.ujian.forEach(u => (u.soalIds || []).forEach(x => used.add(x)));
+  const ids = (S.soalVis || []).filter(id => { const s = S.D.soal.find(x => x.id === id); return sel[id] && s && canMapel(s.mapel) && !used.has(id); });   // hanya yang dipilih, tampil, berhak, dan tidak dipakai ujian
+  if (!ids.length) return toast("Belum ada soal yang dipilih.", "err");
+  if (!(await confirmBox(`Hapus ${ids.length} soal?`, `<b>${ids.length} soal</b> beserta kunci jawabannya akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.`, `Ya, Hapus ${ids.length} Soal`, true))) return;
+  await Backend.delMany("soal", ids);
+  S.F.soalSel = {};
+  await go("soal", true);
+  const gone = ids.filter(id => !S.D.soal.some(s => s.id === id));          // soal yang benar-benar terhapus
+  if (gone.length) await Backend.delMany("kunci", gone).catch(e => console.error(e));
+  const sisa = ids.length - gone.length;                                     // yang masih ada = ditolak database (izin / RLS)
+  if (sisa) toast(`${gone.length} soal dihapus, ${sisa} gagal dihapus (izin database menolak). Hubungi Admin.`, "err");
+  else toast(`${gone.length} soal dihapus.`);
 });
 
 // ---------- Impor / Ekspor Bank Soal via Word (.docx) ----------
@@ -1663,14 +1884,23 @@ act("ujianSave", ADM, async id => {
   if (!d.judul || !kelas.length || !soalIds.length) return toast("Judul, kelas, dan minimal 1 soal wajib diisi.", "err");
   if (!d.mulai || d.selesai <= d.mulai) return toast("Jadwal selesai harus setelah jadwal mulai.", "err");
   if (!isAdm() && kelas.some(k => !inMyKelas(k))) return toast("Ada kelas di luar kelas yang Anda ampu.", "err");
-  await Backend.set("ujian", id || "UJ-" + Date.now().toString(36), d);
+  const uid = id || "UJ-" + Date.now().toString(36), lama = id ? ujianOf(id) : null;
+  await Backend.set("ujian", uid, d);
+  try {   // token masuk: satu per tingkat; tingkat yang dihapus dari ujian ikut dihapus tokennya
+    const baru = new Set(kelas.map(tingkatOf)), buang = lama ? tkList(lama).filter(t => !baru.has(t)).map(t => tokKey(uid, t)) : [];
+    if (buang.length) await Backend.delMany("token_akses", buang);
+    S.D.tokenUjian = (S.D.tokenUjian || []).filter(x => !buang.includes(x.id));
+    await ensureTokens([{ id: uid, ...d }]);
+  } catch (e) { console.error(e); toast("Ujian tersimpan, tetapi token belum dibuat. Buka menu Token Ujian.", "err"); }
   closeModal(); toast("Ujian tersimpan."); await go("ujian", true);
 });
 act("ujianToggle", ADM, async id => { const u = ujianOf(id); if (!u || !canMapel(u.mapel)) return; await Backend.set("ujian", id, { aktif: !u.aktif }, true); await go("ujian", true); });
 act("ujianDel", ADM, async id => {
   const u = ujianOf(id); if (!u || !canMapel(u.mapel)) return;
   if (!(await confirmBox("Hapus ujian?", `<b>${esc(u.judul)}</b> akan dihapus. Hasil siswa yang sudah masuk tidak ikut terhapus.`, "Ya, Hapus", true))) return;
-  await Backend.del("ujian", id); toast("Ujian dihapus."); await go("ujian", true);
+  await Backend.del("ujian", id);
+  try { await Backend.delMany("token_akses", tkList(u).map(t => tokKey(id, t))); } catch (e) { console.error(e); }
+  toast("Ujian dihapus."); await go("ujian", true);
 });
 
 // =====================================================================
@@ -1678,10 +1908,15 @@ act("ujianDel", ADM, async id => {
 // =====================================================================
 function viewRuang() {
   const F = S.F;
+  S.ruangVis = S.D.ruang.map(r => r.id);
+  const rsel = S.F.ruangSel || (S.F.ruangSel = {});
+  Object.keys(rsel).forEach(k => { if (!S.ruangVis.includes(k)) delete rsel[k]; });   // buang pilihan ruang yang sudah tidak ada
+  const rSel = S.ruangVis.filter(id => rsel[id]).length, rAll = S.ruangVis.length > 0 && rSel === S.ruangVis.length;
+  setTimeout(ruangSelUI, 0);
   const list = S.D.ujian.slice().sort((a, b) => b.mulai - a.mulai);
   if (!F.ruangUjian && list[0]) F.ruangUjian = list[0].id;
   const uj = ujianOf(F.ruangUjian);
-  const ruangRows = S.D.ruang.slice().sort((a, b) => a.nama.localeCompare(b.nama)).map(r => `<tr><td class="font-bold">${esc(r.nama)}</td><td>${esc(r.kapasitas)}</td>
+  const ruangRows = S.D.ruang.slice().sort((a, b) => a.nama.localeCompare(b.nama)).map(r => `<tr><td style="width:34px"><input type="checkbox" class="chk-ruang" data-act="ruangSel" data-arg="${esc(r.id)}" ${rsel[r.id] ? "checked" : ""} aria-label="Pilih ${esc(r.nama)}" style="width:18px;height:18px"></td><td class="font-bold">${esc(r.nama)}</td><td>${esc(r.kapasitas)}</td><td>${S.D.ruangPeserta.filter(p => p.ruangId === r.id).length}</td>
     <td class="text-right whitespace-nowrap"><button class="btn btn-o btn-s" data-act="ruangForm" data-arg="${esc(r.id)}"><i class="fas fa-pen"></i></button> <button class="btn btn-r btn-s" data-act="ruangDel" data-arg="${esc(r.id)}"><i class="fas fa-trash"></i></button></td></tr>`).join("");
   let body = empty("Belum ada ujian.");
   if (uj) {
@@ -1713,7 +1948,8 @@ function viewRuang() {
   }
   return `<div class="max-w-6xl mx-auto space-y-4">
     <div class="card"><div class="p-4 flex justify-between items-center border-b"><div class="font-extrabold text-sm">Data Ruang Ujian</div><button class="btn btn-g" data-act="ruangForm" data-arg=""><i class="fas fa-plus"></i> Tambah Ruang</button></div>
-      ${ruangRows ? `<div class="overflow-x-auto"><table class="tbl"><thead><tr><th>Nama Ruang</th><th>Kapasitas</th><th></th></tr></thead><tbody>${ruangRows}</tbody></table></div>` : empty("Belum ada ruang. Ruang bersifat data master  -  buat sekali, pakai berulang untuk ujian manapun.")}</div>
+      <div id="ruang-selbar" class="px-4 py-2 border-b flex flex-wrap items-center gap-2 text-sm" style="background:#fef2f2;${rSel ? "" : "display:none"}">${ruangSelBar(rSel)}</div>
+      ${ruangRows ? `<div class="overflow-x-auto"><table class="tbl"><thead><tr><th style="width:34px"><input type="checkbox" id="chk-ruang-all" data-act="ruangSelAll" title="Pilih semua ruang" ${rAll ? "checked" : ""} aria-label="Pilih semua ruang" style="width:18px;height:18px"></th><th>Nama Ruang</th><th>Kapasitas</th><th>Siswa Ditempatkan</th><th></th></tr></thead><tbody>${ruangRows}</tbody></table></div>` : empty("Belum ada ruang. Ruang bersifat data master  -  buat sekali, pakai berulang untuk ujian manapun.")}</div>
     <div class="card p-4 space-y-3"><div class="font-extrabold text-sm">Penempatan Peserta per Ujian</div>
       <select class="inp" style="max-width:320px" data-chg="ruangUjian">${optionsHtml(list, F.ruangUjian, x => x.id, x => `${x.judul} (${x.mapel})`)}</select>
       ${body}</div></div>`;
@@ -1732,10 +1968,47 @@ act("ruangSave", ADM, async id => {
   await Backend.set("ruang", id || "RG-" + Date.now().toString(36), { nama, kapasitas, by: S.user.username, createdAt: TS });
   closeModal(); toast("Ruang tersimpan."); await go("ruang", true);
 });
+// Hapus ruang + seluruh penempatan siswa di dalamnya (akun siswa & hasil ujian TIDAK ikut terhapus)
+async function hapusRuangCascade(ids) {
+  const peserta = S.D.ruangPeserta.filter(p => ids.includes(p.ruangId));
+  if (peserta.length) await Backend.delMany("ruang_peserta", peserta.map(p => p.id));   // anak dulu, baru ruang
+  await Backend.delMany("ruang", ids);
+}
+const ruangInfoHapus = ids => {
+  const peserta = S.D.ruangPeserta.filter(p => ids.includes(p.ruangId)), nUjian = new Set(peserta.map(p => p.ujianId)).size;
+  return peserta.length ? `, beserta penempatan <b>${peserta.length} siswa</b> di dalamnya (pada ${nUjian} ujian)` : "";
+};
 act("ruangDel", ADM, async id => {
-  if (S.D.ruangPeserta.some(p => p.ruangId === id)) return toast("Ruang masih dipakai pada penempatan peserta. Hapus penempatannya dahulu.", "err");
-  if (!(await confirmBox("Hapus ruang?", "Ruang akan dihapus permanen.", "Ya, Hapus", true))) return;
-  await Backend.del("ruang", id); toast("Ruang dihapus."); await go("ruang", true);
+  const r = S.D.ruang.find(x => x.id === id); if (!r) return;
+  if (!(await confirmBox("Hapus ruang?", `Ruang <b>${esc(r.nama)}</b> akan dihapus permanen${ruangInfoHapus([id])}. Akun siswa dan hasil ujian tidak ikut terhapus.`, "Ya, Hapus", true))) return;
+  await hapusRuangCascade([id]); S.F.ruangSel = {};
+  await go("ruang", true);
+  if (S.D.ruang.some(x => x.id === id)) return toast("Ruang tidak terhapus: database menolak penghapusan (izin / RLS).", "err");
+  toast("Ruang dan penempatan siswanya dihapus.");
+});
+const ruangSelBar = n => `<b>${n} ruang dipilih</b><button class="btn btn-r btn-s" data-act="ruangDelSel"><i class="fas fa-trash"></i> Hapus Terpilih</button><button class="btn btn-o btn-s" data-act="ruangSelClear">Batal Pilih</button>`;
+function ruangSelUI() {
+  const sel = S.F.ruangSel || {}, vis = S.ruangVis || [], n = vis.filter(id => sel[id]).length;
+  const bar = $("#ruang-selbar"); if (bar) { bar.style.display = n ? "" : "none"; bar.innerHTML = ruangSelBar(n); }
+  const all = $("#chk-ruang-all"); if (all) { all.checked = vis.length > 0 && n === vis.length; all.indeterminate = n > 0 && n < vis.length; }
+}
+act("ruangSel", ADM, (id, el) => { const sel = S.F.ruangSel || (S.F.ruangSel = {}); if (el.checked) sel[id] = true; else delete sel[id]; ruangSelUI(); });
+act("ruangSelAll", ADM, (_, el) => {
+  const sel = S.F.ruangSel || (S.F.ruangSel = {});
+  (S.ruangVis || []).forEach(id => { if (el.checked) sel[id] = true; else delete sel[id]; });
+  $$(".chk-ruang").forEach(c => { c.checked = el.checked; }); ruangSelUI();
+});
+act("ruangSelClear", ADM, () => { S.F.ruangSel = {}; $$(".chk-ruang").forEach(c => { c.checked = false; }); ruangSelUI(); });
+act("ruangDelSel", ADM, async () => {
+  const sel = S.F.ruangSel || {}, ids = (S.ruangVis || []).filter(id => sel[id] && S.D.ruang.some(r => r.id === id));
+  if (!ids.length) return toast("Belum ada ruang yang dipilih.", "err");
+  const nama = ids.slice(0, 5).map(id => S.D.ruang.find(r => r.id === id).nama).join(", ") + (ids.length > 5 ? ", ..." : "");
+  if (!(await confirmBox(`Hapus ${ids.length} ruang?`, `Ruang <b>${esc(nama)}</b> akan dihapus permanen${ruangInfoHapus(ids)}. Akun siswa dan hasil ujian tidak ikut terhapus. Tindakan ini tidak dapat dibatalkan.`, `Ya, Hapus ${ids.length} Ruang`, true))) return;
+  await hapusRuangCascade(ids); S.F.ruangSel = {};
+  await go("ruang", true);
+  const sisa = ids.filter(id => S.D.ruang.some(r => r.id === id)).length;
+  if (sisa) toast(`${ids.length - sisa} ruang dihapus, ${sisa} gagal dihapus (izin database menolak). Hubungi Admin.`, "err");
+  else toast(`${ids.length} ruang beserta penempatan siswanya dihapus.`);
 });
 act("ruangPesertaSave", ADM, async ujianId => {
   const ruangId = $("#rp-ruang").value; if (!ruangId) return toast("Pilih / buat ruang terlebih dahulu.", "err");
@@ -1817,12 +2090,7 @@ function viewMonitoring() {
     <div class="text-xs text-slate-400">${t ? "berlaku s/d " + fmtT(t.exp) : ""}</div><button id="btn-token-new" class="btn btn-o btn-s" data-act="tokenNew"><i class="fas fa-rotate"></i> Buat Token Baru</button>
     <div class="text-[11px] text-slate-500 w-full">Berikan token ini HANYA kepada siswa yang terkunci karena pelanggaran, setelah pengawas memeriksanya.</div></div>`;
   if (!u) return `<div class="max-w-6xl mx-auto space-y-4">${tokenBox}<div class="card">${empty("Belum ada ujian untuk dipantau.")}</div></div>`;
-  const tm = (S.D.tokenUjian || []).find(x => x.id === "ujian__" + u.id), tmOk = tm && tm.exp > serverNow();
-  const tokenMulai = `<div class="card p-4 flex flex-wrap items-center gap-3 border-2 border-emerald-200"><div class="text-xs font-bold text-slate-500 uppercase">Token Mulai Ujian</div>
-    <div class="text-2xl font-mono font-extrabold tracking-widest text-emerald-700">${tmOk ? esc(tm.kode) : " -  belum dibuat / kedaluwarsa  - "}</div><div class="text-xs text-slate-400">${tmOk ? "berlaku s/d " + fmtT(tm.exp) : ""}</div>
-    <select class="inp" style="width:120px" data-chg="tmDur">${[[30, "30 menit"], [60, "60 menit"], [120, "2 jam"], [240, "4 jam"]].map(([v, l]) => `<option value="${v}" ${String(S.F.tmDur || 60) === String(v) ? "selected" : ""}>${l}</option>`).join("")}</select>
-    <button class="btn btn-g btn-s" data-act="tokenMulaiNew" data-arg="${esc(u.id)}"><i class="fas fa-key"></i> ${tmOk ? "Buat Token Baru" : "Buat Token"}</button>
-    <div class="text-[11px] text-slate-500 w-full">Siswa wajib memasukkan token ini untuk <b>memulai</b> ujian &quot;${esc(u.judul)}&quot;. Siswa yang sudah mulai (lanjut setelah terputus) tidak perlu token lagi. Bagikan token setelah pengawas memastikan peserta siap.</div></div>`;
+  const tokenMulai = tokenKelasCard(u);
   let siswaAll = siswaOfUjian(u).filter(x => isAdm() || inMyKelas(x.kelas));
   // peta username -> {id ruang, nama ruang} khusus untuk ujian yang sedang dipantau
   const ruangPeserta = S.D.ruangPeserta.filter(p => p.ujianId === u.id);
@@ -1851,15 +2119,103 @@ function viewMonitoring() {
 act("monUjian", ADM, v => { S.F.monUjian = v; render(); });
 act("monKelas", ADM, v => { S.F.monKelas = v; render(); });
 act("monRuang", ADM, v => { S.F.monRuang = v; render(); });
-act("tmDur", ADM, v => { S.F.tmDur = v; });
-act("tokenMulaiNew", ADM, async id => {
-  const u = ujianOf(id); if (!u || !canMapel(u.mapel)) return;
-  const a = new Uint32Array(1); crypto.getRandomValues(a);
-  const t = { kode: String(100000 + (a[0] % 900000)), exp: serverNow() + Number(S.F.tmDur || 60) * 60000, by: S.user.username };
-  await Backend.set("token_akses", "ujian__" + id, t);
-  S.D.tokenUjian = [...(S.D.tokenUjian || []).filter(x => x.id !== "ujian__" + id), { id: "ujian__" + id, ...t }];
-  toast("Token mulai ujian dibuat."); render();
+// ---- Token masuk ujian PER MAPEL + TINGKAT (satu token untuk tiap ujian x tingkat VII/VIII/IX; kode berbeda, dapat dibuat ulang) ----
+const ROMAWI = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+function tingkatOf(k) {   // "7A" / "VII-1" -> "VII"; "IX-2" -> "IX" (harus sama dengan fungsi cbt_tingkat di SQL)
+  const v = String(k == null ? "" : k).trim().toUpperCase();
+  let m = v.match(/^(XII|XI|X|IX|VIII|VII|VI|V|IV|III|II|I)(?:(?![A-Z])|(?=[A-Z](?:$|[^A-Z])))/);
+  if (m) return m[1];
+  m = v.match(/^(\d{1,2})/);
+  if (m) { const n = parseInt(m[1], 10); return n >= 1 && n <= 12 ? ROMAWI[n - 1] : m[1]; }
+  return v;
+}
+const tkList = u => [...new Set((u.kelas || []).map(tingkatOf))].sort((a, b) => { const x = ROMAWI.indexOf(a), y = ROMAWI.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y) || a.localeCompare(b, "id", { numeric: true }); });
+const kelasDiTingkat = (u, t) => (u.kelas || []).filter(k => tingkatOf(k) === t).sort((a, b) => a.localeCompare(b, "id", { numeric: true }));
+const tokKey = (uid, tkt) => "ujian__" + uid + "__" + tingkatOf(tkt);
+const tokOf = (uid, kls) => (S.D.tokenUjian || []).find(x => x.id === tokKey(uid, kls));
+const tokOk = t => !!t && Number(t.exp) > serverNow();
+const tokTime = ms => ms ? new Date(ms).toLocaleString("id-ID", { timeZone: tz, day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "-";
+const splitArg = a => { const i = String(a).indexOf("|"); return [String(a).slice(0, i), String(a).slice(i + 1)]; };
+function genTokenKode() {   // 6 angka, UNIK di antara semua token yang masih berlaku
+  const used = new Set((S.D.tokenUjian || []).filter(tokOk).map(x => String(x.kode)));
+  if (tokOk(S.D.token)) used.add(String(S.D.token.kode));
+  for (let i = 0; i < 60; i++) { const a = new Uint32Array(1); crypto.getRandomValues(a); const k = String(100000 + (a[0] % 900000)); if (!used.has(k)) return k; }
+  throw new Error("Gagal membuat token unik. Coba lagi.");
+}
+async function saveTok(u, kls) {   // buat / ganti token satu tingkat
+  const doc = { kode: genTokenKode(), exp: u.selesai, by: S.user.username };
+  await Backend.set("token_akses", tokKey(u.id, kls), doc);
+  S.D.tokenUjian = [...(S.D.tokenUjian || []).filter(x => x.id !== tokKey(u.id, kls)), { id: tokKey(u.id, kls), ...doc }];
+}
+async function ensureTokens(list, skipLoad) {   // pastikan tiap (ujian x tingkat) punya token; kode yang sudah ada TIDAK diubah, masa berlaku mengikuti jadwal selesai ujian
+  if (!isAdm()) return 0;
+  if (!skipLoad) await load(["tokenUjian"]);
+  let n = 0;
+  for (const u of list) for (const k of tkList(u)) {
+    const t = tokOf(u.id, k);
+    if (!t) { await saveTok(u, k); n++; }
+    else if (Number(t.exp) !== Number(u.selesai)) {
+      await Backend.set("token_akses", tokKey(u.id, k), { exp: u.selesai }, true);
+      S.D.tokenUjian = S.D.tokenUjian.map(x => x.id === t.id ? { ...x, exp: u.selesai } : x);
+    }
+  }
+  return n;
+}
+async function ensureAllTokens() {
+  try { await ensureTokens(S.D.ujian.filter(u => u.selesai >= serverNow() && canMapel(u.mapel)), true); }
+  catch (e) { console.error("Pembuatan token otomatis gagal:", e); toast("Token otomatis gagal dibuat. Periksa hak Admin/Panitia pada tabel token_akses.", "err"); }
+}
+function tokenKelasCard(u) {
+  const rows = tkList(u).map(t => {
+    const tk = tokOf(u.id, t), ok = tokOk(tk);
+    return `<div class="flex flex-wrap items-center gap-3 py-2 border-t"><div style="min-width:110px"><div class="font-extrabold text-slate-700">Tingkat ${esc(t)}</div><div class="text-[11px] text-slate-400">${esc(kelasDiTingkat(u, t).join(", "))}</div></div>
+      <div class="text-2xl font-mono font-extrabold tracking-widest ${ok ? "text-emerald-700" : "text-slate-300"}">${ok ? esc(tk.kode) : "------"}</div>
+      <div class="text-[11px] text-slate-400 flex-1" style="min-width:110px">${ok ? "berlaku s/d " + tokTime(tk.exp) : tk ? "kedaluwarsa" : "belum dibuat"}</div>
+      <button class="btn btn-o btn-s" data-act="tokenKelasNew" data-arg="${esc(u.id)}|${esc(t)}"><i class="fas fa-rotate"></i> Generate Ulang</button></div>`;
+  }).join("");
+  return `<div class="card p-4 border-2 border-emerald-200"><div class="flex flex-wrap items-center justify-between gap-2 mb-1"><div class="text-xs font-bold text-slate-500 uppercase">Token Masuk Ujian &middot; ${esc(u.mapel)} (${esc(mapelName(u.mapel))})</div>
+    <button class="btn btn-g btn-s" data-act="tokenUjianAll" data-arg="${esc(u.id)}"><i class="fas fa-key"></i> Generate Ulang Semua Tingkat</button></div>${rows}
+    <div class="text-[11px] text-slate-500 pt-2 border-t">Setiap mapel dan tingkat memiliki token berbeda (semua kelas dalam satu tingkat memakai token yang sama). Siswa memasukkan token mapel tersebut untuk <b>memulai</b> ujiannya; mapel berikutnya memakai token sendiri. Siswa yang sudah mulai (lanjut setelah terputus) tidak perlu token lagi. Generate ulang membuat kode lama langsung tidak berlaku.</div></div>`;
+}
+act("tokenKelasNew", ADM, async a => {
+  const [uid, kls] = splitArg(a), u = ujianOf(uid); if (!u || !canMapel(u.mapel) || !tkList(u).includes(kls)) return;
+  await load(["tokenUjian"]); await saveTok(u, kls);
+  toast(`Token ${u.mapel} tingkat ${kls} dibuat ulang.`); render();
 });
+act("tokenUjianAll", ADM, async uid => {
+  const u = ujianOf(uid); if (!u || !canMapel(u.mapel)) return;
+  if (!(await confirmBox("Buat ulang semua token?", `Token <b>${esc(u.judul)}</b> untuk semua tingkat diganti. Kode lama langsung tidak berlaku.`, "Ya, Buat Ulang"))) return;
+  await load(["tokenUjian"]); for (const t of tkList(u)) await saveTok(u, t);
+  toast("Token semua tingkat dibuat ulang."); render();
+});
+act("tokenEnsureAll", ADM, async () => {
+  await load(["tokenUjian"]);
+  const n = await ensureTokens(visUjian().filter(u => u.selesai >= serverNow()), true);
+  toast(n ? `${n} token baru dibuat.` : "Semua mapel dan tingkat sudah memiliki token."); render();
+});
+act("tokenFilter", ADM, v => { S.F.tokUjian = v; render(); });
+act("tokenCopy", ADM, async k => {
+  try { await navigator.clipboard.writeText(String(k)); toast("Token " + k + " disalin."); }
+  catch (e) { const t = document.createElement("textarea"); t.value = k; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); toast("Token " + k + " disalin."); } catch (x) { toast("Salin manual: " + k, "info"); } t.remove(); }
+});
+act("tokenPrint", ADM, () => window.print());
+function viewTokenUjian() {
+  const now = serverNow(), f = S.F.tokUjian || "";
+  let list = visUjian().slice().sort((a, b) => a.mapel.localeCompare(b.mapel) || a.judul.localeCompare(b.judul));
+  list = f === "__all" ? list : f ? list.filter(u => u.id === f) : list.filter(u => u.selesai >= now);
+  const rows = list.flatMap(u => tkList(u).map(k => {
+    const t = tokOf(u.id, k), ok = tokOk(t);
+    return `<tr><td class="font-bold">${esc(u.mapel)}<div class="text-[11px] font-normal text-slate-400">${esc(mapelName(u.mapel))}</div></td><td>${esc(u.judul)}<div class="text-[11px] text-slate-400">${tokTime(u.mulai)} &ndash; ${tokTime(u.selesai)}</div></td><td class="font-bold">${esc(k)}<div class="text-[11px] font-normal text-slate-400">${esc(kelasDiTingkat(u, k).join(", "))}</div></td>
+      <td><span class="font-mono text-xl font-extrabold tracking-widest ${ok ? "text-emerald-700" : "text-slate-300"}">${ok ? esc(t.kode) : "------"}</span></td>
+      <td class="text-xs text-slate-500">${ok ? "s/d " + tokTime(t.exp) : t ? "kedaluwarsa" : "belum dibuat"}</td>
+      <td class="text-right whitespace-nowrap noprint">${ok ? `<button class="btn btn-o btn-s" data-act="tokenCopy" data-arg="${esc(t.kode)}" title="Salin"><i class="fas fa-copy"></i></button> ` : ""}<button class="btn btn-o btn-s" data-act="tokenKelasNew" data-arg="${esc(u.id)}|${esc(k)}"><i class="fas fa-rotate"></i> Generate Ulang</button></td></tr>`;
+  })).join("");
+  const opt = `<option value="" ${!f ? "selected" : ""}>Ujian yang belum berakhir</option><option value="__all" ${f === "__all" ? "selected" : ""}>Semua ujian</option>` + visUjian().map(u => `<option value="${esc(u.id)}" ${f === u.id ? "selected" : ""}>${esc(u.judul)} (${esc(u.mapel)})</option>`).join("");
+  return `<div class="max-w-6xl mx-auto space-y-4"><div class="card"><div class="p-4 border-b flex flex-wrap gap-2 items-center justify-between noprint"><div><div class="font-extrabold">Token Masuk Ujian</div><div class="text-xs text-slate-500">Satu token untuk setiap mapel dan tingkat (VII, VIII, IX). Dibuat otomatis, kode berbeda-beda, dan dapat dibuat ulang kapan saja.</div></div>
+      <div class="flex flex-wrap gap-2"><select class="inp" style="max-width:300px" data-chg="tokenFilter">${opt}</select><button class="btn btn-o" data-act="tokenEnsureAll"><i class="fas fa-wand-magic-sparkles"></i> Buat Yang Belum Ada</button><button class="btn btn-o" data-act="tokenPrint"><i class="fas fa-print"></i> Cetak</button></div></div>
+    ${rows ? `<div class="overflow-x-auto"><table class="tbl"><thead><tr><th>Mapel</th><th>Ujian</th><th>Tingkat</th><th>Token</th><th>Berlaku</th><th class="noprint"></th></tr></thead><tbody>${rows}</tbody></table></div>` : empty("Belum ada ujian pada pilihan ini.")}
+    <div class="p-3 border-t text-[11px] text-slate-500">Siswa yang sudah memulai ujian tidak terpengaruh saat token dibuat ulang. Bagikan token hanya kepada siswa tingkat yang bersangkutan, setelah pengawas memastikan peserta siap.</div></div></div>`;
+}
 act("tokenNew", ADM, async (_arg, el) => {
   // Cegah klik ganda dan berikan umpan balik yang terlihat saat proses database berjalan.
   const btn = el || document.getElementById("btn-token-new");
@@ -2083,7 +2439,12 @@ function viewHasil() {
   const qh = (F.hasilQ || "").trim().toLowerCase();
   if (qh) list = list.filter(h => matchNama(h, qh));
   list.sort(byNama);
-  const rows = list.map(h => { const lulus = h.status_nilai === "Sudah Dinilai" && h.nilai >= kkmOf(h.mapel); return `<tr><td class="font-bold">${esc(h.nama)}</td><td>${esc(h.kelas)}</td><td>${esc((ujianOf(h.ujianId) || {}).judul || h.ujianId)}</td>
+  S.hasilVis = list.map(h => h.id);                                   // id baris yang sedang tampil (untuk "pilih semua")
+  const sel = S.F.hasilSel || (S.F.hasilSel = {});
+  Object.keys(sel).forEach(k => { if (!S.D.hasil.some(h => h.id === k)) delete sel[k]; });   // buang pilihan yang datanya sudah tidak ada
+  const nSel = list.filter(h => sel[h.id]).length, allSel = list.length > 0 && nSel === list.length;
+  setTimeout(hasilSelUI, 0);
+  const rows = list.map(h => { const lulus = h.status_nilai === "Sudah Dinilai" && h.nilai >= kkmOf(h.mapel); return `<tr><td style="width:34px"><input type="checkbox" class="chk-hasil" data-act="hasilSel" data-arg="${esc(h.id)}" ${sel[h.id] ? "checked" : ""} aria-label="Pilih ${esc(h.nama)}" style="width:18px;height:18px"></td><td class="font-bold">${esc(h.nama)}</td><td>${esc(h.kelas)}</td><td>${esc((ujianOf(h.ujianId) || {}).judul || h.ujianId)}</td>
     <td class="font-extrabold ${h.status_nilai !== "Sudah Dinilai" ? "text-slate-400" : lulus ? "text-emerald-600" : "text-red-600"}">${h.status_nilai === "Sudah Dinilai" || h.nilai ? esc(h.nilai) : "-"}</td><td>${badge(h.status_nilai, h.status_nilai === "Sudah Dinilai" ? "green" : "amber")}${h.manual ? " " + badge("Manual", "violet") : ""}</td><td>${esc(h.jumlah_pelanggaran || 0)}</td>
     <td class="whitespace-nowrap text-right"><button class="btn btn-o btn-s" data-act="hasilDetail" data-arg="${esc(h.id)}"><i class="fas fa-eye"></i></button> <button class="btn btn-r btn-s" data-act="hasilDel" data-arg="${esc(h.id)}" title="Hapus hasil & sesi"><i class="fas fa-trash"></i></button></td></tr>`; }).join("");
   return `<div class="card max-w-6xl mx-auto"><div class="p-4 flex flex-wrap gap-2 items-center justify-between border-b"><div class="font-extrabold text-sm">Hasil Ujian <span class="text-slate-400">(${list.length})</span></div>
@@ -2093,13 +2454,39 @@ function viewHasil() {
     <button class="btn btn-o" data-act="hasilGrade"><i class="fas fa-wand-magic-sparkles"></i> Koreksi Otomatis</button>
     <button class="btn btn-o" data-act="butirAnalisis"><i class="fas fa-table-cells"></i> Analisis Butir Soal</button>
     <button class="btn btn-g" data-act="hasilXlsx"><i class="fas fa-file-excel"></i> Ekspor Excel</button></div></div>
-    ${rows ? `<div class="overflow-x-auto"><table class="tbl"><thead><tr><th>Nama</th><th>Kelas</th><th>Ujian</th><th>Nilai</th><th>Status</th><th>Pelanggaran</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : empty(qh ? "Tidak ada nama yang cocok dengan pencarian." : "Belum ada hasil ujian.")}</div>`;
+    <div id="hasil-selbar" class="px-4 py-2 border-b flex flex-wrap items-center gap-2 text-sm" style="background:#fef2f2;${nSel ? "" : "display:none"}">${hasilSelBar(nSel)}</div>
+    ${rows ? `<div class="overflow-x-auto"><table class="tbl"><thead><tr><th style="width:34px"><input type="checkbox" id="chk-hasil-all" data-act="hasilSelAll" title="Pilih semua yang tampil" ${allSel ? "checked" : ""} aria-label="Pilih semua" style="width:18px;height:18px"></th><th>Nama</th><th>Kelas</th><th>Ujian</th><th>Nilai</th><th>Status</th><th>Pelanggaran</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : empty(qh ? "Tidak ada nama yang cocok dengan pencarian." : "Belum ada hasil ujian.")}</div>`;
 }
 ["hasilUjian", "hasilKelas", "hasilStatus"].forEach(k => act(k, ["Admin", "Guru"], v => {
   S.F[k] = v;
   if (k === "hasilUjian") S.F.hasilKelas = "";
   render();
 }));
+const hasilSelBar = n => `<b>${n} data dipilih</b><button class="btn btn-r btn-s" data-act="hasilDelSel"><i class="fas fa-trash"></i> Hapus Terpilih</button><button class="btn btn-o btn-s" data-act="hasilSelClear">Batal Pilih</button>`;
+function hasilSelUI() {                                              // perbarui bilah pilihan & kotak "pilih semua" tanpa render ulang
+  const sel = S.F.hasilSel || {}, vis = S.hasilVis || [], n = vis.filter(id => sel[id]).length;
+  const bar = $("#hasil-selbar"); if (bar) { bar.style.display = n ? "" : "none"; bar.innerHTML = hasilSelBar(n); }
+  const all = $("#chk-hasil-all"); if (all) { all.checked = vis.length > 0 && n === vis.length; all.indeterminate = n > 0 && n < vis.length; }
+}
+act("hasilSel", ["Admin", "Guru"], (id, el) => { const sel = S.F.hasilSel || (S.F.hasilSel = {}); if (el.checked) sel[id] = true; else delete sel[id]; hasilSelUI(); });
+act("hasilSelAll", ["Admin", "Guru"], (_, el) => {
+  const sel = S.F.hasilSel || (S.F.hasilSel = {});
+  (S.hasilVis || []).forEach(id => { if (el.checked) sel[id] = true; else delete sel[id]; });
+  $$(".chk-hasil").forEach(c => { c.checked = el.checked; }); hasilSelUI();
+});
+act("hasilSelClear", ["Admin", "Guru"], () => { S.F.hasilSel = {}; $$(".chk-hasil").forEach(c => { c.checked = false; }); hasilSelUI(); });
+act("hasilDelSel", ["Admin", "Guru"], async () => {
+  const sel = S.F.hasilSel || {}, ids = (S.hasilVis || []).filter(id => sel[id] && hasilMine(id));      // hanya yang dipilih DAN sedang tampil
+  if (!ids.length) return toast("Belum ada data yang dipilih.", "err");
+  const nama = ids.slice(0, 5).map(id => hasilMine(id).nama).join(", ") + (ids.length > 5 ? ", ..." : "");
+  if (!(await confirmBox(`Hapus ${ids.length} hasil ujian?`, `Hasil dan sesi <b>${ids.length} siswa</b> (${esc(nama)}) akan dihapus permanen. Siswa tersebut dapat mengulang ujian. Tindakan ini tidak dapat dibatalkan.`, `Ya, Hapus ${ids.length} Data`, true))) return;
+  await Backend.delMany("hasil", ids); await Backend.delMany("sesi", ids).catch(() => {});
+  S.F.hasilSel = {};
+  await go("hasil", true);
+  const sisa = ids.filter(id => S.D.hasil.some(h => h.id === id)).length;                                  // data yang masih ada = ditolak database (izin / RLS)
+  if (sisa) toast(`${ids.length - sisa} data dihapus, ${sisa} gagal dihapus (izin database menolak). Hubungi Admin.`, "err");
+  else toast(`${ids.length} hasil ujian dihapus.`);
+});
 act("hasilGrade", ["Admin", "Guru"], async () => { const n = await autoGrade(true); toast(n ? n + " hasil dikoreksi." : "Tidak ada hasil yang menunggu koreksi.", "info"); await go("hasil", true); });
 act("hasilXlsx", ["Admin", "Guru"], () => {
   let list = visHasil(); if (S.F.hasilUjian) list = list.filter(h => h.ujianId === S.F.hasilUjian);
@@ -2584,7 +2971,7 @@ let saveT = null;
 function stopExamRuntime() { if (S.exam) { clearInterval(S.exam.timer); } clearTimeout(saveT); }
 function askToken(id) {
   const u = ujianOf(id); if (!u) return;
-  openModal(`<h3 class="font-extrabold mb-1"><i class="fas fa-key text-blue-700 mr-1"></i>Masukkan Token Ujian</h3><p class="text-xs text-slate-500 mb-3">${esc(u.judul)}. Minta token 6 angka kepada pengawas / guru.</p>
+  openModal(`<h3 class="font-extrabold mb-1"><i class="fas fa-key text-blue-700 mr-1"></i>Masukkan Token Ujian</h3><p class="text-xs text-slate-500 mb-3">${esc(u.judul)} (${esc(u.mapel)}) kelas ${esc((S.user || {}).kelas || "")}. Token <b>berbeda untuk tiap mapel dan tingkat</b>; minta token 6 angka kepada pengawas / guru.</p>
     <input id="ex-start-token" class="inp text-center font-mono text-2xl tracking-widest" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="______">
     <div class="flex justify-end gap-2 pt-3"><button class="btn btn-o" data-act="closeModal">Batal</button><button class="btn btn-p" data-act="examGo" data-arg="${esc(id)}"><i class="fas fa-play"></i> Mulai Ujian</button></div>`);
   setTimeout(() => { const i = $("#ex-start-token"); if (i) i.focus(); }, 60);
@@ -2611,12 +2998,13 @@ async function startExam(id, token) {
     const all = await Backend.list("soal", [["mapel", "==", uj.mapel]]);
     let soal = (uj.soalIds || []).map(i => all.find(s => s.id === i)).filter(Boolean);
     if (!soal.length) throw new Error("Soal ujian belum tersedia. Hubungi guru.");
+    if (soal.some(q => /data-tex/.test(String(q.pertanyaan || "") + JSON.stringify(q.opsi || {})))) await Promise.race([loadKatex(), new Promise(r => setTimeout(r, 6000))]);   // ada rumus: siapkan KaTeX dulu (maks 6 dtk)
     if (uj.acak) soal = shuffle(soal, uj.id + me.username);
     const t0 = Date.now();
     if (!sesi && !token) { S.busy = false; render(); return askToken(id); }
     if (!sesi) {
       try { await Backend.set("sesi", sid, { ujianId: id, username: me.username, nama: me.nama, kelas: me.kelas, mapel: uj.mapel, status: "Sedang Mengerjakan", mulai: TS, jawaban: {}, pelanggaran: [], jumlah_pelanggaran: 0, updatedAt: TS, unlockToken: token }); }
-      catch (e) { if (e.code === "permission-denied") { S.busy = false; render(); toast("Token salah atau kedaluwarsa, atau ujian belum dibuka. Minta token terbaru kepada pengawas.", "err"); return askToken(id); } throw e; }
+      catch (e) { if (e.code === "permission-denied") { S.busy = false; render(); toast("Token salah, kedaluwarsa, atau bukan untuk mapel dan tingkat Anda (atau ujian belum dibuka). Minta token yang benar kepada pengawas.", "err"); return askToken(id); } throw e; }
     } else await Backend.set("sesi", sid, { updatedAt: TS }, true);
     sesi = await Backend.get("sesi", sid);
     S.clockOffset = sesi.updatedAt - (t0 + Date.now()) / 2;    // sinkron jam server
@@ -2790,6 +3178,8 @@ function goFullscreen() {
     if (fn) { const pr = fn.call(el, { navigationUI: "hide" }); if (pr && pr.catch) pr.catch(() => {}); }
   } catch (e) {}
 }
+// Permintaan masuk layar penuh bisa selesai SETELAH perintah keluar (balapan): ulangi keluar beberapa kali bila bukan siswa.
+function exitFullscreenSoon() { exitFullscreen(); [300, 900, 2000].forEach(t => setTimeout(() => { if (!(S.user && S.user.role === "Siswa")) exitFullscreen(); }, t)); }
 function exitFullscreen() {
   try {
     if (document.fullscreenElement) document.exitFullscreen();
@@ -2808,6 +3198,15 @@ const isStandalone = () => { try { return matchMedia("(display-mode: standalone)
 // sampai siswa masuk layar penuh lagi (waktu tetap berjalan). Bila perangkat menolak 2 kali, pemaksaan dihentikan
 // agar siswa tidak terkunci (mis. iPhone yang tidak mendukung Fullscreen API).
 function updateFsBar() {
+  // iPhone (Safari) tidak punya Fullscreen API: beri petunjuk memasang ke Layar Utama agar tampil layar penuh
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const needIos = FULLSCREEN_SISWA && S.user && S.user.role === "Siswa" && !fsApi() && ios && !isStandalone() && !S.iosHintOff, oi = document.getElementById("fs-ios");
+  if (needIos && !oi) {
+    const d = document.createElement("div"); d.id = "fs-ios";
+    d.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:90;background:#1e293b;color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:12px";
+    d.innerHTML = `<span><i class="fas fa-expand mr-1"></i>Layar penuh di iPhone: ketuk <b>Bagikan</b>, pilih <b>Tambahkan ke Layar Utama</b>, lalu buka aplikasi dari ikonnya.</span><button class="btn btn-o btn-s" data-act="iosHintOff">Tutup</button>`;
+    document.body.appendChild(d);
+  } else if (!needIos && oi) oi.remove();
   const old = document.getElementById("fs-bar");
   const need = FULLSCREEN_SISWA && S.user && S.user.role === "Siswa" && fsApi() && !inFs() && !isStandalone() && !S.fsFail;
   if (!need) { if (old) old.remove(); return; }
@@ -2825,7 +3224,15 @@ act("goFs", null, () => {
   goFullscreen();
   setTimeout(() => { if (!inFs()) { S.fsTries = (S.fsTries || 0) + 1; if (S.fsTries >= 2) { S.fsFail = true; toast("Perangkat ini tidak mengizinkan layar penuh.", "info"); } } updateFsBar(); }, 700);
 });
-function setupFullscreen() { ["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, updateFsBar)); setInterval(updateFsBar, 2500); }
+act("iosHintOff", null, () => { S.iosHintOff = true; updateFsBar(); });
+function setupFullscreen() {
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => { if (inFs()) S.fsArm = false; updateFsBar(); }));
+  // Percobaan ulang SEKALI: bila saat login layar penuh ditolak browser HP, sentuhan berikutnya (yang juga gestur pengguna) mencobanya lagi
+  ["pointerup", "touchend", "click"].forEach(ev => document.addEventListener(ev, () => {
+    if (S.fsArm && S.user && S.user.role === "Siswa" && fsApi() && !inFs() && !isStandalone()) { S.fsArm = false; goFullscreen(); setTimeout(updateFsBar, 700); }
+  }, true));
+  setInterval(updateFsBar, 2500);
+}
 
 // =====================================================================
 // PWA (1 FILE): manifest = Data URI di <head>, Service Worker = Blob
